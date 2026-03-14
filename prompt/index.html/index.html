@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire — Honoraires CAC Algérie</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:  #0d2137;
+    --blue:  #1a4a7a;
+    --gold:  #c9933a;
+    --pale:  #eff6ff;
+    --lblue: #dbeafe;
+    --lgray: #f8fafc;
+    --lgold: #fef9ec;
+    --green: #15803d;
+    --text:  #1e293b;
+    --muted: #64748b;
+  }
+ 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #e8eef5;
+    color: var(--text);
+    font-size: 14px;
+  }
+ 
+  /* ── EDIT TOOLBAR ── */
+  .toolbar {
+    position: sticky; top: 0; z-index: 999;
+    background: var(--navy); color: white;
+    padding: 10px 24px; display: flex; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .toolbar-title { font-weight: 600; font-size: 13px; margin-right: 8px; }
+  .toolbar-hint  { font-size: 12px; color: rgba(255,255,255,0.65); flex: 1; }
+  .btn {
+    padding: 7px 16px; border-radius: 6px; border: none;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all .15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn-gold   { background: var(--gold); color: white; }
+  .btn-gold:hover { background: #b07c28; }
+  .btn-white  { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
+  .btn-white:hover { background: rgba(255,255,255,0.25); }
+  .edit-mode-badge {
+    background: #16a34a; color: white; font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px; letter-spacing: .5px;
+    display: none;
+  }
+  .edit-mode-badge.on { display: inline-flex; align-items: center; gap: 4px; }
+ 
+  /* ── PAGE ── */
+  .page {
+    max-width: 820px; margin: 24px auto; background: white;
+    border-radius: 4px; box-shadow: 0 4px 32px rgba(0,0,0,0.12);
+    overflow: hidden;
+  }
+ 
+  /* ── COVER ── */
+  .gold-bar { background: var(--gold); height: 6px; }
+  .cover-block {
+    background: var(--navy); padding: 44px 48px 36px;
+    text-align: center;
+  }
+  .cover-block h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px; color: white; font-weight: 700;
+    line-height: 1.35; margin-bottom: 10px;
+  }
+  .cover-block .sub {
+    font-size: 15px; color: #a8c4e0; font-style: italic;
+  }
+ 
+  .info-table {
+    width: 100%; border-collapse: collapse;
+    margin: 20px 0;
+  }
+  .info-table td {
+    padding: 8px 16px; font-size: 13.5px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .info-table td:first-child {
+    background: var(--lblue); font-weight: 600;
+    color: var(--navy); width: 36%; white-space: nowrap;
+  }
+ 
+  .notice-box {
+    margin: 0 0 0;
+    border-left: 5px solid var(--gold);
+    background: var(--lgold);
+    padding: 14px 20px;
+    font-size: 13px; color: #78430a; line-height: 1.7;
+  }
+  .notice-box strong { color: #5a3208; }
+ 
+  /* ── SECTIONS ── */
+  .section { margin: 0; }
+  .section-head {
+    background: var(--navy); padding: 16px 32px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .sec-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--gold); color: white;
+    font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .sec-info .sec-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px; font-weight: 600; color: white;
+  }
+  .sec-info .sec-sub { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+ 
+  .section-body { padding: 24px 32px; display: flex; flex-direction: column; gap: 20px; }
+ 
+  /* ── QUESTION ── */
+  .q-label {
+    background: var(--pale); padding: 12px 16px;
+    font-size: 14px; font-weight: 600; color: var(--navy);
+    border-bottom: 1px solid var(--lblue);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .q-num {
+    background: var(--blue); color: white;
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .q-block { border: 1.5px solid var(--lblue); border-radius: 8px; overflow: hidden; }
+  .q-body { padding: 14px 16px; }
+ 
+  /* ── MCQ ── */
+  .opt-list { display: flex; flex-direction: column; gap: 6px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 12px; border-radius: 6px;
+    border: 1.5px solid #e2e8f0; font-size: 13.5px;
+    line-height: 1.45; background: white;
+  }
+  .opt:nth-child(even) { background: #f8fafc; }
+  .checkbox { font-size: 18px; color: var(--blue); flex-shrink: 0; line-height: 1.2; }
+ 
+  /* ── LIKERT ── */
+  .likert-wrap { display: flex; gap: 5px; align-items: stretch; flex-wrap: nowrap; }
+  .lk-col {
+    flex: 1; border-radius: 7px; border: 2px solid #e2e8f0;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 8px 4px; gap: 6px; min-width: 0;
+  }
+  .lk-col:nth-child(1) { border-color: #fca5a5; background: #fff1f1; }
+  .lk-col:nth-child(2) { border-color: #fed7aa; background: #fff7ed; }
+  .lk-col:nth-child(3) { border-color: #fde68a; background: #fefce8; }
+  .lk-col:nth-child(4) { border-color: #86efac; background: #f0fdf4; }
+  .lk-col:nth-child(5) { border-color: #93c5fd; background: var(--pale); }
+  .lk-num { font-size: 20px; font-weight: 700; color: var(--navy); }
+  .lk-label { font-size: 10.5px; text-align: center; color: var(--muted); line-height: 1.3; }
+  .lk-box { width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 4px; background: white; }
+  .likert-legend { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 5px; }
+ 
+  /* ── OPEN QUESTION ── */
+  .open-lines { margin-top: 4px; }
+  .open-line {
+    border: none; border-bottom: 1px solid #cbd5e1;
+    width: 100%; height: 28px; display: block;
+    margin-bottom: 2px;
+  }
+ 
+  /* ── HYPOTHESIS BOX ── */
+  .hypo {
+    border-left: 4px solid var(--blue);
+    background: var(--pale); padding: 11px 16px;
+    font-size: 13px; color: var(--navy); line-height: 1.5;
+    font-weight: 500; border-radius: 0 6px 6px 0;
+  }
+ 
+  /* ── THANK YOU ── */
+  .thanks {
+    background: var(--navy); text-align: center;
+    padding: 32px 48px; margin-top: 0;
+  }
+  .thanks h2 {
+    font-family: 'Playfair Display', serif;
+    color: white; font-size: 22px; margin-bottom: 8px;
+  }
+  .thanks p { color: #a8c4e0; font-size: 13.5px; font-style: italic; }
+ 
+  /* ── EDITABLE ── */
+  [contenteditable="true"] {
+    outline: none; cursor: text;
+    border-radius: 3px; transition: background .15s;
+  }
+  body.edit-on [contenteditable="true"]:hover {
+    background: rgba(201, 147, 58, 0.12) !important;
+    box-shadow: inset 0 0 0 1.5px rgba(201,147,58,0.5);
+  }
+  body.edit-on [contenteditable="true"]:focus {
+    background: rgba(255, 251, 235, 0.9) !important;
+    box-shadow: inset 0 0 0 2px var(--gold);
+  }
+  .edit-hint {
+    display: none; position: fixed; bottom: 20px; right: 20px;
+    background: var(--navy); color: white; padding: 10px 16px;
+    border-radius: 8px; font-size: 12px; z-index: 9999;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  body.edit-on .edit-hint { display: block; }
+ 
+  /* ── PRINT ── */
+  @media print {
+    body { background: white; font-size: 12px; }
+    .toolbar, .edit-hint { display: none !important; }
+    .page { box-shadow: none; margin: 0; border-radius: 0; max-width: 100%; }
+    .q-block { break-inside: avoid; }
+    .section { break-inside: avoid; }
+    @page { margin: 1.5cm; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- ── TOOLBAR ── -->
+<div class="toolbar">
+  <span class="toolbar-title">✏️ Questionnaire CAC · ESC Alger 2026</span>
+  <span class="edit-mode-badge" id="badge">✔ Mode édition actif</span>
+  <span class="toolbar-hint" id="hint-txt">Activez le mode édition pour modifier n'importe quel texte</span>
+  <button class="btn btn-gold" id="btn-edit" onclick="toggleEdit()">✏️ Modifier le texte</button>
+  <button class="btn btn-white" onclick="window.print()">🖨️ Imprimer / Enregistrer PDF</button>
+  <button class="btn btn-white" onclick="saveHTML()">💾 Sauvegarder mes modifications</button>
+</div>
+ 
+<!-- ── DOCUMENT ── -->
+<div class="page">
+ 
+  <!-- COVER -->
+  <div class="gold-bar"></div>
+  <div class="cover-block">
+    <h1 contenteditable="false" id="main-title">Enquête sur les pratiques de fixation<br>des honoraires d'audit en Algérie</h1>
+    <p class="sub" contenteditable="false">École Supérieure de Commerce — Alger &nbsp;·&nbsp; Option Comptabilité et Finance</p>
+  </div>
+  <div class="gold-bar"></div>
+ 
+  <!-- INFO TABLE -->
+  <div style="padding: 24px 32px 0;">
+    <table class="info-table">
+      <tr><td>Établissement</td><td contenteditable="false">École Supérieure de Commerce — Alger</td></tr>
+      <tr><td>Option</td><td contenteditable="false">Comptabilité et Finance</td></tr>
+      <tr><td>Niveau</td><td contenteditable="false">5ème année — Mémoire de fin d'études</td></tr>
+      <tr><td>Année universitaire</td><td contenteditable="false">2025 / 2026</td></tr>
+      <tr><td>Destinataires</td><td contenteditable="false">Commissaires aux Comptes &amp; Experts-Comptables en exercice</td></tr>
+      <tr><td>Durée estimée</td><td contenteditable="false">Moins de 10 minutes</td></tr>
+      <tr><td>Nombre de questions</td><td contenteditable="false">15 questions — 4 sections</td></tr>
+    </table>
+ 
+    <div class="notice-box">
+      <strong>Confidentialité &amp; Éthique :</strong>
+      <span contenteditable="false"> Les données collectées sont utilisées uniquement à des fins académiques. Aucune information nominative ne sera divulguée. Votre participation est volontaire.</span><br>
+      <em><span contenteditable="false">Instructions : Cochez une seule réponse par question sauf indication contraire. Pour les échelles Likert, encerclez le chiffre correspondant à votre opinion (1 = désaccord total → 5 = accord total).</span></em>
+    </div>
+  </div>
+ 
+  <!-- ════ SECTION A ════ -->
+  <div style="height:24px;"></div>
+  <div class="section">
+    <div class="section-head">
+      <div class="sec-num">A</div>
+      <div class="sec-info">
+        <div class="sec-title" contenteditable="false">Profil du répondant</div>
+        <div class="sec-sub" contenteditable="false">3 questions · Contexte d'exercice professionnel</div>
+      </div>
+    </div>
+    <div class="section-body">
+ 
+      <!-- Q1 -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q1</span><span contenteditable="false">Votre statut professionnel :</span></div>
+        <div class="q-body"><div class="opt-list">
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Commissaire aux Comptes (CAC) inscrit à la CNCC</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Expert-Comptable inscrit à l'ONEC</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Double inscription (CAC + Expert-Comptable)</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Auditeur / Collaborateur senior dans un cabinet</span></div>
+        </div></div>
+      </div>
+ 
+      <!-- Q2 -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q2</span><span contenteditable="false">Vos années d'expérience en audit externe :</span></div>
+        <div class="q-body"><div class="opt-list">
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Moins de 5 ans</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">5 à 10 ans</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">11 à 20 ans</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Plus de 20 ans</span></div>
+        </div></div>
+      </div>
+ 
+      <!-- Q3 -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q3</span><span contenteditable="false">Taille moyenne de vos principaux clients audités :</span></div>
+        <div class="q-body"><div class="opt-list">
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">TPE / PME  (CA inférieur à 500 millions DZD)</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Entreprise intermédiaire  (500 M – 2 milliards DZD)</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Grande entreprise  (supérieur à 2 milliards DZD)</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Portefeuille mixte (toutes tailles)</span></div>
+        </div></div>
+      </div>
+ 
+    </div>
+  </div>
+ 
+  <!-- ════ SECTION B ════ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="sec-num">B</div>
+      <div class="sec-info">
+        <div class="sec-title" contenteditable="false">Évaluation du contrôle interne</div>
+        <div class="sec-sub" contenteditable="false">4 questions · Échelle 1 (désaccord total) → 5 (accord total)</div>
+      </div>
+    </div>
+    <div class="section-body">
+ 
+      <!-- Q4 Likert -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q4</span><span contenteditable="false">J'évalue formellement le dispositif de contrôle interne avant de planifier chaque mission d'audit.</span></div>
+        <div class="q-body">
+          <div class="likert-wrap">
+            <div class="lk-col"><span class="lk-num">1</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Tout à fait en désaccord</span></div>
+            <div class="lk-col"><span class="lk-num">2</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">3</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Neutre</span></div>
+            <div class="lk-col"><span class="lk-num">4</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">5</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Tout à fait d'accord</span></div>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Q5 Likert -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q5</span><span contenteditable="false">Un contrôle interne fiable me permet de réduire l'étendue de mes procédures d'audit (tests de détail, confirmations).</span></div>
+        <div class="q-body">
+          <div class="likert-wrap">
+            <div class="lk-col"><span class="lk-num">1</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Tout à fait en désaccord</span></div>
+            <div class="lk-col"><span class="lk-num">2</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">3</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Neutre</span></div>
+            <div class="lk-col"><span class="lk-num">4</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">5</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Tout à fait d'accord</span></div>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Q6 Likert -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q6</span><span contenteditable="false">Lorsque le contrôle interne est défaillant, j'augmente le nombre d'heures consacrées à la mission.</span></div>
+        <div class="q-body">
+          <div class="likert-wrap">
+            <div class="lk-col"><span class="lk-num">1</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Tout à fait en désaccord</span></div>
+            <div class="lk-col"><span class="lk-num">2</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">3</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Neutre</span></div>
+            <div class="lk-col"><span class="lk-num">4</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">5</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Tout à fait d'accord</span></div>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Q7 MCQ -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q7</span><span contenteditable="false">La faiblesse du contrôle interne la plus fréquente chez vos clients algériens est :</span></div>
+        <div class="q-body"><div class="opt-list">
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Absence de séparation des fonctions</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Système d'information peu fiable ou inexistant</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Absence de procédures documentées</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Faiblesse de la gouvernance et du management</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Compétences comptables insuffisantes du personnel</span></div>
+        </div></div>
+      </div>
+ 
+    </div>
+  </div>
+ 
+  <!-- ════ SECTION C ════ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="sec-num">C</div>
+      <div class="sec-info">
+        <div class="sec-title" contenteditable="false">Fixation des honoraires &amp; rôle du contrôle interne</div>
+        <div class="sec-sub" contenteditable="false">5 questions · Cœur de l'enquête</div>
+      </div>
+    </div>
+    <div class="section-body">
+ 
+      <!-- Q8 MCQ -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q8</span><span contenteditable="false">Sur quelle base fixez-vous principalement vos honoraires de commissariat aux comptes ?</span></div>
+        <div class="q-body"><div class="opt-list">
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Barème réglementaire fixé par décret</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Taux horaire × nombre d'heures estimées</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Forfait négocié selon la taille et la complexité du client</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Combinaison de plusieurs méthodes</span></div>
+        </div></div>
+      </div>
+ 
+      <!-- Q9 Likert -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q9</span><span contenteditable="false">La qualité du contrôle interne d'une entreprise influence directement le montant de mes honoraires.</span></div>
+        <div class="q-body">
+          <div class="likert-wrap">
+            <div class="lk-col"><span class="lk-num">1</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Tout à fait en désaccord</span></div>
+            <div class="lk-col"><span class="lk-num">2</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">3</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Neutre</span></div>
+            <div class="lk-col"><span class="lk-num">4</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">5</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Tout à fait d'accord</span></div>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Q10 MCQ -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q10</span><span contenteditable="false">Estimez l'écart moyen d'honoraires entre un client à contrôle interne solide et un client à contrôle interne défaillant (taille comparable) :</span></div>
+        <div class="q-body"><div class="opt-list">
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Aucun écart — je ne différencie pas</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Moins de 10 %</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">10 % à 25 %</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">26 % à 50 %</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Plus de 50 %</span></div>
+        </div></div>
+      </div>
+ 
+      <!-- Q11 MCQ -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q11</span><span contenteditable="false">Parmi ces facteurs, lequel influence le plus vos honoraires ?</span></div>
+        <div class="q-body"><div class="opt-list">
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Taille de l'entreprise (total bilan / chiffre d'affaires)</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Qualité du contrôle interne</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Complexité des opérations (filiales, international)</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Niveau du risque d'audit global</span></div>
+          <div class="opt"><span class="checkbox">☐</span><span contenteditable="false">Secteur d'activité</span></div>
+        </div></div>
+      </div>
+ 
+      <!-- Q12 Likert -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q12</span><span contenteditable="false">Le barème réglementaire algérien permet de moduler suffisamment les honoraires selon la qualité du contrôle interne.</span></div>
+        <div class="q-body">
+          <div class="likert-wrap">
+            <div class="lk-col"><span class="lk-num">1</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Tout à fait en désaccord</span></div>
+            <div class="lk-col"><span class="lk-num">2</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">3</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Neutre</span></div>
+            <div class="lk-col"><span class="lk-num">4</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">5</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Tout à fait d'accord</span></div>
+          </div>
+        </div>
+      </div>
+ 
+    </div>
+  </div>
+ 
+  <!-- ════ SECTION D ════ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="sec-num">D</div>
+      <div class="sec-info">
+        <div class="sec-title" contenteditable="false">Positionnement final — Avis d'expert</div>
+        <div class="sec-sub" contenteditable="false">3 questions · Validation des hypothèses · Échelle 1 (infirmé) → 5 (confirmé)</div>
+      </div>
+    </div>
+    <div class="section-body">
+ 
+      <div class="hypo" contenteditable="false">
+        Pour les questions suivantes, indiquez dans quelle mesure vous confirmez ou infirmez ces affirmations dans votre pratique professionnelle réelle.<br>
+        <strong>1 = Affirmation totalement infirmée &nbsp;→&nbsp; 5 = Affirmation totalement confirmée</strong>
+      </div>
+ 
+      <!-- Q13 Likert -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q13</span><span contenteditable="false">Un meilleur contrôle interne entraîne des honoraires d'audit moins élevés, toutes choses égales par ailleurs.</span></div>
+        <div class="q-body">
+          <div class="likert-wrap">
+            <div class="lk-col"><span class="lk-num">1</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Totalement infirmé</span></div>
+            <div class="lk-col"><span class="lk-num">2</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">3</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Neutre</span></div>
+            <div class="lk-col"><span class="lk-num">4</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">5</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Totalement confirmé</span></div>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Q14 Likert -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q14</span><span contenteditable="false">Les CAC algériens tiennent encore insuffisamment compte de la qualité du contrôle interne dans la fixation de leurs honoraires.</span></div>
+        <div class="q-body">
+          <div class="likert-wrap">
+            <div class="lk-col"><span class="lk-num">1</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Totalement infirmé</span></div>
+            <div class="lk-col"><span class="lk-num">2</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">3</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Neutre</span></div>
+            <div class="lk-col"><span class="lk-num">4</span><div class="lk-box"></div><span class="lk-label"></span></div>
+            <div class="lk-col"><span class="lk-num">5</span><div class="lk-box"></div><span class="lk-label" contenteditable="false">Totalement confirmé</span></div>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Q15 Open -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q15</span><span contenteditable="false">Une remarque ou exemple concret sur le lien entre contrôle interne et honoraires dans votre pratique :</span> <em style="color:#94a3b8;font-size:12px;font-weight:400;">[Facultatif]</em></div>
+        <div class="q-body">
+          <div class="open-lines">
+            <div class="open-line"></div>
+            <div class="open-line"></div>
+            <div class="open-line"></div>
+            <div class="open-line"></div>
+          </div>
+        </div>
+      </div>
+ 
+    </div>
+  </div>
+ 
+  <!-- THANKS -->
+  <div style="height:20px;"></div>
+  <div class="thanks">
+    <h2 contenteditable="false">Merci infiniment pour votre précieuse contribution !</h2>
+    <p contenteditable="false">Vos réponses contribuent à l'enrichissement de la recherche académique algérienne en audit et contrôle interne.<br>
+    École Supérieure de Commerce — Alger · 2025/2026</p>
+  </div>
+  <div class="gold-bar"></div>
+ 
+</div>
+ 
+<div class="edit-hint">✏️ Cliquez sur n'importe quel texte pour le modifier</div>
+ 
+<script>
+let editMode = false;
+ 
+function toggleEdit() {
+  editMode = !editMode;
+  document.body.classList.toggle('edit-on', editMode);
+  const els = document.querySelectorAll('[contenteditable]');
+  els.forEach(el => el.setAttribute('contenteditable', editMode ? 'true' : 'false'));
+  document.getElementById('badge').classList.toggle('on', editMode);
+  document.getElementById('btn-edit').textContent = editMode ? '🔒 Terminer l\'édition' : '✏️ Modifier le texte';
+  document.getElementById('hint-txt').textContent = editMode
+    ? 'Cliquez sur n\'importe quel texte pour le modifier directement'
+    : 'Activez le mode édition pour modifier n\'importe quel texte';
+}
+ 
+function saveHTML() {
+  // Turn off edit mode for clean save
+  const els = document.querySelectorAll('[contenteditable]');
+  els.forEach(el => el.setAttribute('contenteditable', 'false'));
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  els.forEach(el => el.setAttribute('contenteditable', editMode ? 'true' : 'false'));
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Questionnaire_CAC_modifie.html';
+  a.click();
+}
+</script>
+</body>
+</html>
